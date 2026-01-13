@@ -1,0 +1,6 @@
+@ScanidSystem_HostAddress = http://localhost:5231
+
+GET {{ScanidSystem_HostAddress}}/Auth/
+Accept: application/json
+
+###
