@@ -81,42 +81,60 @@ namespace ScanidSystem.Controllers
         [HttpPost("verify-otp")]
         public async Task<IActionResult> VerifyOtp(VerifyOtpRequest request)
         {
-         if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Otp))
-                    return BadRequest("Invalid request");
-               
-         //var otpHash = BCrypt.Net.BCrypt.HashPassword(request.Otp);
-        
-           string ipAddress =
-              HttpContext.Request.Headers["X-Forwarded-For"].FirstOrDefault()
-              ?? HttpContext.Connection.RemoteIpAddress?.ToString()
-              ?? "UNKNOWN";
-
-            // 1️⃣ OTP verify via SP (throws error if invalid)
-            var user = await _otpRepository.VerifyOtpAsync(
-                request.Email,
-                request.Otp,
-                ipAddress,
-                ""
-            );
-
-            // 2️⃣ JWT token generate (🔥 YAHAN BANTA HAI TOKEN)
-            var token = _jwtService.GenerateToken(
-                Convert.ToInt64(user.UserId),
-                user.Email??"",
-                user.RoleName??""
-            );
-
-            // 3️⃣ React ko response bhejo
-            return Ok(new
+            string ipAddress =
+                   HttpContext.Request.Headers["X-Forwarded-For"].FirstOrDefault()
+                   ?? HttpContext.Connection.RemoteIpAddress?.ToString()
+                   ?? "UNKNOWN";
+            try
             {
-                token = token,
-                user = new
+                if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Otp))
+                    return BadRequest("Invalid request");
+
+                //var otpHash = BCrypt.Net.BCrypt.HashPassword(request.Otp);
+
+                
+
+                // 1️⃣ OTP verify via SP (throws error if invalid)
+                var user = await _otpRepository.VerifyOtpAsync(
+                    request.Email,
+                    request.Otp,
+                    ipAddress,
+                    ""
+                );
+
+                // 2️⃣ JWT token generate (🔥 YAHAN BANTA HAI TOKEN)
+                var token = _jwtService.GenerateToken(
+                    Convert.ToInt64(user.UserId),
+                    user.Email ?? "",
+                    user.RoleName ?? ""
+                );
+
+                // 3️⃣ React ko response bhejo
+                return Ok(new
                 {
-                    id = user.UserId,
-                    email = user.Email,
-                    role = user.RoleName
-                }
-            });
+                    token = token,
+                    user = new
+                    {
+                        id = user.UserId,
+                        email = user.Email,
+                        role = user.RoleName
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                // OPTIONAL: log error using sp_LogError
+                await _errorLogger.LogAsync(
+                    "AuthController.VerifyOtp",
+                    ex.Message,
+                    ex.StackTrace ?? "",
+                    request.Email??"",
+                    ipAddress
+                );
+
+                return StatusCode(500, "Not found OTP.");
+            }
+         
 
            // return Ok("Login Successful");
         }
