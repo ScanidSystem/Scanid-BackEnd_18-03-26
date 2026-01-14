@@ -16,12 +16,19 @@ namespace ScanidSystem.Services
         }
         public string GenerateToken(long userId, string email, string role)
         {
-            var claims = new[]
+            //    var claims = new[]
+            //    {
+            //    new Claim(JwtRegisteredClaimNames.NameIdentifier, userId.ToString()),
+            //    new Claim(JwtRegisteredClaimNames.Email, email),
+            //    new Claim(ClaimTypes.Role, role)
+            //};
+
+            var claims = new List<Claim>
             {
-            new Claim(JwtRegisteredClaimNames.Sub, userId.ToString()),
-            new Claim(JwtRegisteredClaimNames.Email, email),
-            new Claim(ClaimTypes.Role, role)
-        };
+                new Claim(ClaimTypes.NameIdentifier, userId.ToString()), // ✅ USE THIS
+                new Claim(ClaimTypes.Email, email),
+                new Claim(ClaimTypes.Role, role)
+            };
 
             var key = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(_config["Jwt:Key"]??"")

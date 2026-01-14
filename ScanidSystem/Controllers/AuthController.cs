@@ -33,6 +33,12 @@ namespace ScanidSystem.Controllers
             _jwtService = jwtService;
         }
 
+        [HttpGet]
+        public string Get()
+        {
+            return "Hello Data";
+        }
+
         [HttpPost("send-otp")]
         public async Task<IActionResult> SendOtp(SendOtpRequest request)
         {

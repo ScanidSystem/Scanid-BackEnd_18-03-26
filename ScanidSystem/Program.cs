@@ -1,36 +1,41 @@
-using Microsoft.EntityFrameworkCore;
-using ScanidSystem;
+﻿using Microsoft.EntityFrameworkCore;
 using ScanidSystem.Configurations;
-using ScanidSystem.Controllers;
 using ScanidSystem.DBContext;
-using ScanidSystem.Email;
-using ScanidSystem.IRepository;
-using ScanidSystem.Models;
-using ScanidSystem.Services;
-using EmailService = ScanidSystem.Services.EmailService;
-//using OtpService = ScanidSystem.Services.OtpService;
+using ScanidSystem.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddScoped<WeatherForecast>();
+// Controllers
+builder.Services.AddControllers();
 
-// Add services to the container.
+// DbContext
 builder.Services.AddDbContext<ApplicationDBContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("ERPDB")));
-builder.Services.AddScoped<ISqlConnectionFactory, SqlConnectionFactory>();
-builder.Services.AddScoped<IOtpService, OtpService>();
-builder.Services.AddScoped<IEmailService, EmailService>();
-builder.Services.AddScoped<IOtpRepository, OtpRepository>();
-builder.Services.AddScoped<IJwtService, JwtService>();
-builder.Services.AddScoped<I_errorLogger, _errorLogger>();
-builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+
+// CORS
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("ReactCorsPolicy", policy =>
+    {
+        policy
+            .WithOrigins("http://localhost:5173")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
+// 🔥 All services in one place
+
+builder.Services.AddApplicationServices(builder.Configuration);
+builder.Services.AddJwtAuthentication(builder.Configuration);
+
+// Swagger
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// 🔥 ORDER MAT BADALNA (VERY IMPORTANT)
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -38,8 +43,16 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseMiddleware<RequestAuditMiddleware>();
+
+app.UseCors("ReactCorsPolicy");
+
+// 🔐 JWT auth (mandatory if JWT used)
+// 🔥 THESE TWO LINES ARE MUST
+app.UseAuthentication();
 app.UseAuthorization();
+
+// 🔥 Custom middlewares (after auth, before controllers)
+app.UseApplicationMiddleware();
 
 app.MapControllers();
 
