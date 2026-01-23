@@ -41,7 +41,7 @@ namespace ScanidSystem.Services
                 {
                     UserId = reader.GetInt64(reader.GetOrdinal("user_id")),
                     Email = reader.GetString(reader.GetOrdinal("email")),
-                    RoleName = reader.GetString(reader.GetOrdinal("role_name"))
+                    role_id = reader.GetInt32(reader.GetOrdinal("role_id"))
                 };
             }
             catch (Exception ex)
@@ -56,8 +56,8 @@ namespace ScanidSystem.Services
                 return new UserLoginResult
                 {
                     UserId = null,
-                    Email = null,
-                    RoleName = null
+                    Email = ex.Message,
+                    role_id = null
                 }; 
             }
             

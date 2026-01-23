@@ -1,12 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Org.BouncyCastle.Crypto.Generators;
-using Org.BouncyCastle.Crypto.Macs;
-using ScanidSystem.DBContext;
-using ScanidSystem.Email;
+using Microsoft.AspNetCore.Session;
 using ScanidSystem.IRepository;
 using ScanidSystem.Models;
-using ScanidSystem.Services;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 
@@ -53,20 +50,23 @@ namespace ScanidSystem.Controllers
             try
             {
                 // 4️⃣ Save OTP in DB via Stored Procedure
-                await _emailService.SendOtpAsync(
+               string res= await _emailService.SendOtpAsync(
                     request.Email,
                     otp,
                     ipAddress
                 );
-
+                if(res=="-1")
+                {
+                    return Ok("Otp Sent Successfully.");
+                }
                 // 5️⃣ Send OTP on Email (PLAIN OTP)
-                //await _emailService.SendOtpAsync(
+                //await _emailService.SendOtpEmailAsync(
                 //    request.Email,
                 //    otp,
                 //    ipAddress
                 //);
 
-                return Ok("OTP Sent Successfully");
+                return Ok(res);
             }
             catch (Exception ex)
             {
@@ -83,7 +83,7 @@ namespace ScanidSystem.Controllers
 
             }
         }
-
+        
         [HttpPost("verify-otp")]
         public async Task<IActionResult> VerifyOtp(VerifyOtpRequest request)
         {
@@ -107,23 +107,39 @@ namespace ScanidSystem.Controllers
                     ipAddress,
                     ""
                 );
+                if (user == null)
+                {
+                    //return Ok(user.Email);
+                    return Unauthorized("Invalid OTP");
+                }
+
+
+                //var token = _jwtService.GenerateToken(
+                //    Convert.ToInt64(user.UserId),
+                //    user.Email ?? "",
+                //   Convert.ToInt64(user.role_id)
+                //);
 
                 // 2️⃣ JWT token generate (🔥 YAHAN BANTA HAI TOKEN)
-                var token = _jwtService.GenerateToken(
-                    Convert.ToInt64(user.UserId),
-                    user.Email ?? "",
-                    user.RoleName ?? ""
-                );
+
+                // Session SET
+                HttpContext.Session.SetString("UserId", user.UserId.ToString() ?? "");
+                HttpContext.Session.SetString("Email", user.Email ?? "");
+                HttpContext.Session.SetString("RoleId", user.role_id.ToString() ?? "");
+
 
                 // 3️⃣ React ko response bhejo
                 return Ok(new
                 {
-                    token = token,
+                    //success = true,
+                    //messsage = "OTP verified successfully."
+                    //token = token,
                     user = new
                     {
+                        // isAuthenticated = true,
                         id = user.UserId,
                         email = user.Email,
-                        role = user.RoleName
+                        role = user.role_id
                     }
                 });
             }

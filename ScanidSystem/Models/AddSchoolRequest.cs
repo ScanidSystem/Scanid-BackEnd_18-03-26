@@ -11,5 +11,9 @@
 
         public string? SchoolPhotoPath { get; set; }
         public string? PersonPhotoPath { get; set; }
+        public long? RoleId { get; set; }
+        public string Token { get; set; } = string.Empty;
+        public long? UserId { get; set; } 
+
     }
 }

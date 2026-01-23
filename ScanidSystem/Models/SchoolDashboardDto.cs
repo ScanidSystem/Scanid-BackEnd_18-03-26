@@ -14,5 +14,6 @@
 
         public DateTime CreatedAt { get; set; }
         public string ErrorMsg { get; set; } = string.Empty;
+        
     }
 }

@@ -2,6 +2,7 @@
 using ScanidSystem.Controllers;
 using ScanidSystem.DBContext;
 using ScanidSystem.IRepository;
+using ScanidSystem.IService;
 using ScanidSystem.Models;
 using ScanidSystem.Services;
 
@@ -21,6 +22,7 @@ namespace ScanidSystem.Extensions
             services.AddScoped<ISqlConnectionFactory, SqlConnectionFactory>();
 
             // Auth / OTP
+            services.AddScoped<IOtpService, OtpService>();
             services.AddScoped<IOtpRepository, OtpRepository>();
             services.AddScoped<IJwtService, JwtService>();
             services.AddScoped<IEmailService, EmailService>();
@@ -29,6 +31,11 @@ namespace ScanidSystem.Extensions
             services.AddScoped<ISchoolRepository, SchoolRepository>();
             services.AddScoped<ICompanyStaffRepository, CompanyStaffRepository>();
             services.AddScoped<IRoleService, RoleService>();
+            services.AddScoped<IChatRepository, ChatRepository>();
+            services.AddScoped<IChatService, ChatService>();
+            services.AddScoped<ISectionRepository, SectionRepository>();
+            services.AddScoped<ISectionService, SectionService>();
+            
             // Logging
             services.AddScoped<I_errorLogger, _errorLogger>();
 

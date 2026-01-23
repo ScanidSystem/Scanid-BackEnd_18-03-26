@@ -63,7 +63,7 @@ namespace ScanidSystem.Services
             return res;
         }
 
-        public async Task<string> DeleteSchoolAsync(long schoolId, long deletedByUserId, string ipAddress)
+        public async Task<string> DeleteSchoolAsync(long SchoolId, long deletedByUserId, string ipAddress)
         {
             string res = string.Empty;
             try
@@ -72,9 +72,9 @@ namespace ScanidSystem.Services
                 using var cmd = new SqlCommand("sp_DeleteSchool", con);
 
                 cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@SchoolId", schoolId);
-                cmd.Parameters.AddWithValue("@DeletedByUserId", deletedByUserId);
-                cmd.Parameters.AddWithValue("@IpAddress", ipAddress);
+                cmd.Parameters.AddWithValue("@SchoolId", SchoolId);
+                cmd.Parameters.AddWithValue("@DeletedByUserId", 4);
+                cmd.Parameters.AddWithValue("@IpAddress", "::1");
 
                 await con.OpenAsync();
                 res=Convert.ToString(await cmd.ExecuteNonQueryAsync());
@@ -85,7 +85,7 @@ namespace ScanidSystem.Services
                 "SchoolRepository.DeleteSchoolAsync",
                 ex.Message,
                 ex.StackTrace ?? "",
-                Convert.ToString(schoolId),
+                Convert.ToString(SchoolId),
                 ipAddress);
                 res= ex.Message;
             }
@@ -122,6 +122,7 @@ namespace ScanidSystem.Services
                         PersonName = reader.GetString("person_name"),
                         PersonPhotoPath = reader.GetString("person_photo_path"),
                         CreatedAt = reader.GetDateTime("created_at")
+                        
                     });
                 }
             }
@@ -142,7 +143,7 @@ namespace ScanidSystem.Services
             return list;
         }
 
-        public async Task<string> UpdateSchoolAsync(long schoolId, string schoolName, string address, string contact, long updatedByUserId, string ipAddress)
+        public async Task<string> UpdateSchoolAsync(long SchoolId, string schoolName, string address, string contact, long updatedByUserId, string ipAddress)
         {
             string res=string.Empty;
             try
@@ -151,7 +152,7 @@ namespace ScanidSystem.Services
                 using var cmd = new SqlCommand("sp_UpdateSchool", con);
 
                 cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@SchoolId", schoolId);
+                cmd.Parameters.AddWithValue("@SchoolId", SchoolId);
                 cmd.Parameters.AddWithValue("@SchoolName", schoolName);
                 cmd.Parameters.AddWithValue("@Address", address);
                 cmd.Parameters.AddWithValue("@Contact", contact);
@@ -172,7 +173,7 @@ namespace ScanidSystem.Services
                 );
                 res = ex.Message;
             }
-            if (res == "2")
+            if (res == "1")
             {
                 return "School and user Updted successfully";
             }

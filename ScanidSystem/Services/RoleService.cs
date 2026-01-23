@@ -8,10 +8,11 @@ using System.Data;
 public class RoleService : IRoleService
 {
     private readonly ISqlConnectionFactory _connectionFactory;
-
-    public RoleService(ISqlConnectionFactory connectionFactory)
+    private readonly I_errorLogger _errorLogger;
+    public RoleService(ISqlConnectionFactory connectionFactory, I_errorLogger errorLogger)
     {
         _connectionFactory = connectionFactory;
+        _errorLogger = errorLogger;
     }
 
     public async Task AddRoleAsync(string roleName, string description, string ipAddress)
@@ -61,27 +62,45 @@ public class RoleService : IRoleService
     {
         var list = new List<RoleDto>();
 
-        using var con = _connectionFactory.CreateConnection();
-        using var cmd = new SqlCommand("sp_GetRoles", con);
-
-        cmd.CommandType = CommandType.StoredProcedure;
-
-        await con.OpenAsync();
-
-        using var reader = await cmd.ExecuteReaderAsync();
-        while (await reader.ReadAsync())
+        try
         {
-            list.Add(new RoleDto
+            using var con = _connectionFactory.CreateConnection();
+            using var cmd = new SqlCommand("sp_GetRoles", con);
+
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            await con.OpenAsync();
+
+            using var reader = await cmd.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
             {
-                RoleId = reader.GetInt32(reader.GetOrdinal("role_id")),
-                RoleName = reader.GetString(reader.GetOrdinal("role_name")),
-                Description = reader.IsDBNull(reader.GetOrdinal("description"))
-                    ? null
-                    : reader.GetString(reader.GetOrdinal("description")),
-                IsActive = reader.GetBoolean(reader.GetOrdinal("is_active")),
-                CreatedAt = reader.GetDateTime(reader.GetOrdinal("created_at"))
-            });
+                list.Add(new RoleDto
+                {
+                    RoleId = reader.GetInt32(reader.GetOrdinal("role_id")),
+                    RoleName = reader.GetString(reader.GetOrdinal("role_name")),
+                    Description = reader.IsDBNull(reader.GetOrdinal("description"))
+                        ? null
+                        : reader.GetString(reader.GetOrdinal("description")),
+                    IsActive = reader.GetBoolean(reader.GetOrdinal("is_active")),
+                    CreatedAt = reader.GetDateTime(reader.GetOrdinal("created_at"))
+                });
+            }
         }
+        catch (Exception ex)
+        {
+            await _errorLogger.LogAsync(
+                    "RoleService.GetRolesAsync",
+                    ex.Message,
+                    ex.StackTrace ?? "",
+                    "",
+                    "SYSTEM"
+                );
+            new RoleDto
+            {
+                ErrorMessage= ex.Message
+            };
+        }
+
 
         return list;
     }

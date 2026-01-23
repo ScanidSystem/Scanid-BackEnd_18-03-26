@@ -31,8 +31,8 @@ namespace ScanidSystem.Controllers
             //    return Unauthorized("UserId claim missing");
 
             //var userId = long.Parse(userIdClaim.Value);
-            if (request == null)
-                return BadRequest("Invalid request");
+            //if (request == null)
+            //    return BadRequest("Invalid request");
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "UNKNOWN";
             try
             {

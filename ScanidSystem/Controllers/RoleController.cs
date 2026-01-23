@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using ScanidSystem.Models;
 using ScanidSystem.Services;
+using System.Security.Claims;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -17,8 +18,16 @@ public class RoleController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> GetRoles()
     {
+
         try
         {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+
+            if (userIdClaim == null)
+                return Unauthorized("UserId claim missing");
+
+            var userId = long.Parse(userIdClaim.Value);
+
             var roles = await _roleService.GetRolesAsync();
             return Ok(roles);
         }
@@ -31,6 +40,7 @@ public class RoleController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> AddRole([FromBody] RoleDto request)
     {
+
         if (string.IsNullOrWhiteSpace(request.RoleName))
             return BadRequest("Role name is required");
 
@@ -38,6 +48,13 @@ public class RoleController : ControllerBase
 
         try
         {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+
+            if (userIdClaim == null)
+                return Unauthorized("UserId claim missing");
+
+            var userId = long.Parse(userIdClaim.Value);
+
             await _roleService.AddRoleAsync(
                 request.RoleName,
                 request.Description ?? "",
@@ -56,6 +73,12 @@ public class RoleController : ControllerBase
     public async Task<IActionResult> UpdateRole(int roleId, [FromBody] RoleDto request)
     {
         var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "UNKNOWN";
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+
+        if (userIdClaim == null)
+            return Unauthorized("UserId claim missing");
+
+        var userId = long.Parse(userIdClaim.Value);
 
         try
         {
@@ -77,6 +100,13 @@ public class RoleController : ControllerBase
     [HttpDelete("{roleId}")]
     public async Task<IActionResult> DeleteRole(int roleId)
     {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+
+        if (userIdClaim == null)
+            return Unauthorized("UserId claim missing");
+
+        var userId = long.Parse(userIdClaim.Value);
+
         var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "UNKNOWN";
 
         try

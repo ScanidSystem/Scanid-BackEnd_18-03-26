@@ -14,10 +14,10 @@ namespace ScanidSystem.Services
         {
             _config = config;
         }
-        public string GenerateToken(long userId, string email, string role)
+        public string GenerateToken(long userId, string email, long role)
         {
-            //    var claims = new[]
-            //    {
+            //var claims = new[]
+            //{
             //    new Claim(JwtRegisteredClaimNames.NameIdentifier, userId.ToString()),
             //    new Claim(JwtRegisteredClaimNames.Email, email),
             //    new Claim(ClaimTypes.Role, role)
@@ -27,7 +27,7 @@ namespace ScanidSystem.Services
             {
                 new Claim(ClaimTypes.NameIdentifier, userId.ToString()), // ✅ USE THIS
                 new Claim(ClaimTypes.Email, email),
-                new Claim(ClaimTypes.Role, role)
+                new Claim(ClaimTypes.Role, role.ToString())
             };
 
             var key = new SymmetricSecurityKey(

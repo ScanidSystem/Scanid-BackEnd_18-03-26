@@ -1,0 +1,40 @@
+﻿using ScanidSystem.IRepository;
+using ScanidSystem.IService;
+using ScanidSystem.Models;
+
+namespace ScanidSystem.Services
+{
+    public class SectionService : ISectionService
+    {
+        private readonly ISectionRepository _repository;
+
+        public SectionService(ISectionRepository repository)
+        {
+            _repository = repository;
+        }
+
+        public Task AddSectionAsync(SectionDto dto)
+            => _repository.AddSectionAsync(dto);
+
+        public Task MapSectionToSchoolAsync(long schoolId, int sectionId, long userId)
+            => _repository.MapSectionToSchoolAsync(schoolId, sectionId, userId);
+
+        public Task<List<SectionDto>> GetSectionsBySchoolAsync(long schoolId)
+            => _repository.GetSectionsBySchoolAsync(schoolId);
+
+        public Task<List<SectionDto>> GetAllSectionsAsync()
+        => _repository.GetAllSectionsAsync();
+
+        public Task RemoveSectionFromSchoolAsync(
+            long schoolId,
+            int sectionId,
+            long userId)
+            => _repository.RemoveSectionFromSchoolAsync(schoolId, sectionId, userId);
+
+        public Task DeactivateSectionAsync(int sectionId, long userId)
+            => _repository.DeactivateSectionAsync(sectionId, userId);
+
+        
+    }
+
+}

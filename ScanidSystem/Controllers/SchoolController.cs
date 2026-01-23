@@ -1,6 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using ScanidSystem.IRepository;
 using ScanidSystem.Models;
+using ScanidSystem.Services;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 
@@ -10,6 +12,7 @@ namespace ScanidSystem.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    //[Authorize]
     public class SchoolController : ControllerBase
     {
         private readonly ISchoolRepository _schoolRepository;
@@ -22,11 +25,11 @@ namespace ScanidSystem.Controllers
         }
 
         [HttpPost("add")]
-        public async Task<IActionResult> AddSchoolWithUser(AddSchoolRequest request)
+        public async Task<IActionResult> AddSchoolWithUser([FromBody] AddSchoolRequest request)
         {
             //var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
 
-            //if (userIdClaim == null)
+            //if (request.Token == null)
             //    return Unauthorized("UserId claim missing");
 
             //var userId = long.Parse(userIdClaim.Value);
@@ -40,7 +43,7 @@ namespace ScanidSystem.Controllers
                 // For demonstration, using a fixed user ID. Replace with actual authenticated user ID.
                 //long createdByUserId = 1;
 
-               string res= await _schoolRepository.AddSchoolWithUserAsync(request, 1, ipAddress);
+               string res= await _schoolRepository.AddSchoolWithUserAsync(request, (long)request.UserId, ipAddress);
                 return Ok(res);
             }
             catch (Exception ex)
@@ -55,12 +58,18 @@ namespace ScanidSystem.Controllers
                 return StatusCode(500, "An error occurred while adding the school and user");
             }
         }
+        
         [HttpGet("dashboard")]
         public async Task<IActionResult> GetSchoolDashboard()
         {
+            //var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+
+            //var userId = long.Parse(userIdClaim.Value);
+
             try
             {
                 var dashboardData = await _schoolRepository.GetSchoolDashboardAsync();
+
                 return Ok(dashboardData);
             }
             catch (Exception ex)
@@ -76,29 +85,28 @@ namespace ScanidSystem.Controllers
             }
         }
 
-        [HttpPut("update/{schoolId}")]
-        public async Task<IActionResult> UpdateSchool(long schoolId, AddSchoolRequest request)
+        [HttpPut("update")]
+        public async Task<IActionResult> UpdateSchool(long schoolId, [FromBody] AddSchoolRequest request)
         {
-            //var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
-
-            //if (userIdClaim == null)
+            //if (request.Token == null)
             //    return Unauthorized("UserId claim missing");
 
-            //var userId = long.Parse(userIdClaim.Value);
-
-            if (request == null)
-                return BadRequest("Invalid request");
+            //if (request == null)
+            //    return BadRequest("Invalid request");
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "UNKNOWN";
             try
             {
-               string res= await _schoolRepository.UpdateSchoolAsync(
-                    schoolId,
-                    request.SchoolName,
-                    request.SchoolAddress,
-                    request.ContactNumber,
-                    1,
-                    ipAddress
-                );
+                if (request.UserId == null)
+                    return Unauthorized("UserId claim missing");
+
+                string res = await _schoolRepository.UpdateSchoolAsync(
+                      schoolId,
+                     request.SchoolName,
+                     request.SchoolAddress,
+                     request.ContactNumber,
+                     request.UserId.Value,
+                     ipAddress
+                 );
                 return Ok(res);
             }
             catch (Exception ex)
@@ -114,20 +122,19 @@ namespace ScanidSystem.Controllers
             }
         }
 
-        [HttpDelete("delete/{schoolId}")]
-        public async Task<IActionResult> DeleteSchool(long schoolId)
+        [HttpDelete("delete/{SchoolId}")]
+        public async Task<IActionResult> DeleteSchool(long SchoolId)
         {
-            //var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            // Use getidM directly as required by the repository signature
+            // long schoolId = getidM.id;
 
-            //if (userIdClaim == null)
+            //if (getidM.userId == null)
             //    return Unauthorized("UserId claim missing");
-
-            //var userId = long.Parse(userIdClaim.Value);
 
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "UNKNOWN";
             try
             {
-               string res= await _schoolRepository.DeleteSchoolAsync(schoolId, 1, ipAddress);
+                string res = await _schoolRepository.DeleteSchoolAsync(SchoolId, 4, "::1");
                 return Ok(res);
             }
             catch (Exception ex)

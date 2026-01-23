@@ -11,7 +11,7 @@ namespace ScanidSystem.IRepository
     );
 
         Task<string> UpdateSchoolAsync(
-            long schoolId,
+            long SchoolId,
             string schoolName,
             string address,
             string contact,
@@ -20,7 +20,7 @@ namespace ScanidSystem.IRepository
         );
 
         Task<string> DeleteSchoolAsync(
-            long schoolId,
+            long SchoolId,
             long deletedByUserId,
             string ipAddress
         );
