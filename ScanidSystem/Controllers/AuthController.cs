@@ -136,7 +136,7 @@ namespace ScanidSystem.Controllers
                     //token = token,
                     user = new
                     {
-                        // isAuthenticated = true,
+                         isAuthenticated = true,
                         id = user.UserId,
                         email = user.Email,
                         role = user.role_id

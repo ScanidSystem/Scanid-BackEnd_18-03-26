@@ -47,6 +47,53 @@ namespace ScanidSystem.Services
             }
         }
 
+        public async Task<string> AddSectionType(
+    SectionTypeModel sectionType,
+    int userId,
+    string ipAddress
+)
+
+        {
+            string result = string.Empty;
+            try
+            {
+                using var con = _connectionFactory.CreateConnection();
+                using var cmd = new SqlCommand("sp_AddSectionType", con);
+
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                // 🔹 Parameters
+                cmd.Parameters.AddWithValue("@SectionNameType", sectionType.Section_name);
+                cmd.Parameters.AddWithValue("@Description", sectionType.Description ?? "");
+                cmd.Parameters.AddWithValue("@UserId", userId);
+                cmd.Parameters.AddWithValue("@IpAddress", ipAddress);
+
+                await con.OpenAsync();
+                result=Convert.ToString(await cmd.ExecuteNonQueryAsync());
+            }
+            catch (SqlException ex)
+            {
+                // 🔥 SQL error (RAISERROR / THROW from SP)
+
+                throw new ApplicationException(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                // 🔥 Any other runtime error
+                await _errorLogger.LogAsync(
+                    "SectionRepository.AddSectionType",
+                    ex.Message,
+                    ex.StackTrace ?? "",
+                    "",
+                    ""
+                );
+
+             result=ex.Message;
+            }
+            return result;
+        }
+
+
         public async Task DeactivateSectionAsync(int sectionId, long userId)
         {
             try
@@ -72,6 +119,39 @@ namespace ScanidSystem.Services
                 );
                 throw;
             }
+        }
+
+        public async Task<string> DeleteSectionAsync(long SectionId, long deletedByUserId, string ipAddress)
+        {
+            string res = string.Empty;
+            try
+            {
+                using var con = _connectionFactory.CreateConnection();
+                using var cmd = new SqlCommand("sp_DeleteSchool", con);
+
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@SchoolId", SectionId);
+                cmd.Parameters.AddWithValue("@DeletedByUserId", 4);
+                cmd.Parameters.AddWithValue("@IpAddress", "::1");
+
+                await con.OpenAsync();
+                res = Convert.ToString(await cmd.ExecuteNonQueryAsync());
+            }
+            catch (Exception ex)
+            {
+                await _errorLogger.LogAsync(
+                "SchoolRepository.DeleteSchoolAsync",
+                ex.Message,
+                ex.StackTrace ?? "",
+                Convert.ToString(SectionId),
+                ipAddress);
+                res = ex.Message;
+            }
+            if (res == "3")
+            {
+                return "School and user deleted successfully";
+            }
+            return res;
         }
 
         public async Task<List<SectionDto>> GetAllSectionsAsync()
@@ -104,6 +184,45 @@ namespace ScanidSystem.Services
             {
                 await _errorLogger.LogAsync(
                     "SectionRepository.GetAllSectionsAsync",
+                    ex.Message,
+                    ex.StackTrace ?? "",
+                    "",
+                    ""
+                );
+                throw;
+            }
+
+            return list;
+        }
+
+        public async Task<List<SectionTypeModel>> GetAllSectionTypeRepo()
+        {
+            var list = new List<SectionTypeModel>();
+
+            try
+            {
+                using var con = _connectionFactory.CreateConnection();
+                using var cmd = new SqlCommand("GetAllSectionType", con);
+
+                cmd.CommandType = CommandType.StoredProcedure;
+               
+                await con.OpenAsync();
+                using var reader = await cmd.ExecuteReaderAsync();
+
+                while (await reader.ReadAsync())
+                {
+                    list.Add(new SectionTypeModel
+                    {
+                        SectionType_id = reader.GetInt32(reader.GetOrdinal("section_type_id")),
+                        Section_name = reader.GetString(reader.GetOrdinal("section_type_name")),
+                        Description = reader.GetString(reader.GetOrdinal("description"))
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                await _errorLogger.LogAsync(
+                    "SectionRepository.GetAllSectionTypeRepo",
                     ex.Message,
                     ex.StackTrace ?? "",
                     "",
@@ -210,6 +329,11 @@ namespace ScanidSystem.Services
                 );
                 throw;
             }
+        }
+
+        public Task<DbResponse> UpdateSectionTypeDataAsync(long sectionTypeId, string sectionTypeName, string description, bool isActive, long userId, string ipAddress)
+        {
+            throw new NotImplementedException();
         }
     }
 }

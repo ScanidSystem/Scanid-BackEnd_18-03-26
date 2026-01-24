@@ -29,11 +29,11 @@ namespace ScanidSystem.Services
                 cmd.Parameters.AddWithValue("@SchoolName", request.SchoolName);
                 cmd.Parameters.AddWithValue("@SchoolAddress", request.SchoolAddress);
                 cmd.Parameters.AddWithValue("@ContactNumber", request.ContactNumber);
-                cmd.Parameters.AddWithValue("@SchoolPhotoPath", request.SchoolPhotoPath ?? "");
+                cmd.Parameters.AddWithValue("@SchoolPhotoPath", "D//"/*request.SchoolPhotoPath ?? ""*/);
 
                 cmd.Parameters.AddWithValue("@Email", request.Email);
                 cmd.Parameters.AddWithValue("@PersonName", request.PersonName);
-                cmd.Parameters.AddWithValue("@PersonPhotoPath", request.PersonPhotoPath ?? "");
+                cmd.Parameters.AddWithValue("@PersonPhotoPath", "D//"/*request.PersonPhotoPath ?? ""*/);
                 cmd.Parameters.AddWithValue("@RoleId", 2);
 
                 cmd.Parameters.AddWithValue("@CreatedByUserId", createdByUserId);
@@ -173,7 +173,7 @@ namespace ScanidSystem.Services
                 );
                 res = ex.Message;
             }
-            if (res == "1")
+            if (res == "2")
             {
                 return "School and user Updted successfully";
             }

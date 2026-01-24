@@ -34,7 +34,18 @@ namespace ScanidSystem.Services
         public Task DeactivateSectionAsync(int sectionId, long userId)
             => _repository.DeactivateSectionAsync(sectionId, userId);
 
+        public async Task<List<SectionTypeModel>> GetAllSectionType()        
+            => await _repository.GetAllSectionTypeRepo();
+
+        public async Task<string> AddSectionTypeService(SectionTypeModel sectionType, int userid, string ipAddress)
+        => await _repository.AddSectionType(sectionType, userid, ipAddress);
+
         
+        public async Task<string> DeleteSectionAsync(long SectionId, long deletedByUserId, string ipAddress)
+        => await _repository.DeleteSectionAsync(SectionId, deletedByUserId, ipAddress);
+
+        public async Task<DbResponse> UpdateSectionAsyncService(long sectionTypeId, string sectionTypeName, string description, bool isActive, long userId, string ipAddress)
+        => await _repository.UpdateSectionTypeDataAsync(sectionTypeId, sectionTypeName, description, isActive, userId, ipAddress);
     }
 
 }
