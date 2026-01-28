@@ -16,7 +16,7 @@ namespace ScanidSystem.IRepository
             string address,
             string contact,
             long updatedByUserId,
-            string ipAddress
+            string ipAddress,string schoolPhotoPath
         );
 
         Task<string> DeleteSchoolAsync(

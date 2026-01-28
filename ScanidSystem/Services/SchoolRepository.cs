@@ -29,7 +29,7 @@ namespace ScanidSystem.Services
                 cmd.Parameters.AddWithValue("@SchoolName", request.SchoolName);
                 cmd.Parameters.AddWithValue("@SchoolAddress", request.SchoolAddress);
                 cmd.Parameters.AddWithValue("@ContactNumber", request.ContactNumber);
-                cmd.Parameters.AddWithValue("@SchoolPhotoPath", "D//"/*request.SchoolPhotoPath ?? ""*/);
+                cmd.Parameters.AddWithValue("@SchoolPhotoPath",request.SchoolPhotoPath ?? "");
 
                 cmd.Parameters.AddWithValue("@Email", request.Email);
                 cmd.Parameters.AddWithValue("@PersonName", request.PersonName);
@@ -143,7 +143,7 @@ namespace ScanidSystem.Services
             return list;
         }
 
-        public async Task<string> UpdateSchoolAsync(long SchoolId, string schoolName, string address, string contact, long updatedByUserId, string ipAddress)
+        public async Task<string> UpdateSchoolAsync(long SchoolId, string schoolName, string address, string contact, long updatedByUserId, string ipAddress,string schoolPhotoPath)
         {
             string res=string.Empty;
             try
@@ -158,6 +158,7 @@ namespace ScanidSystem.Services
                 cmd.Parameters.AddWithValue("@Contact", contact);
                 cmd.Parameters.AddWithValue("@UpdatedByUserId", updatedByUserId);
                 cmd.Parameters.AddWithValue("@IpAddress", ipAddress);
+                cmd.Parameters.AddWithValue("@school_logo_path", schoolPhotoPath);
 
                 await con.OpenAsync();
                res=Convert.ToString(await cmd.ExecuteNonQueryAsync());

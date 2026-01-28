@@ -39,7 +39,10 @@ namespace ScanidSystem.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "UNKNOWN";
 
             var userIdStr = "4";//HttpContext.Session.GetString("UserId");
-
+            if (request.SchoolPhoto == null)
+            {
+                return BadRequest("FILE NOT RECEIVED");
+            }
             if (string.IsNullOrEmpty(userIdStr))
                 return Unauthorized("Session expired. Please login again.");
 
@@ -51,6 +54,35 @@ namespace ScanidSystem.Controllers
             // Get client IP safely
             try
             {
+
+                if (request.SchoolPhoto != null)
+                {
+                    var uploadsFolder = Path.Combine(
+                        Directory.GetCurrentDirectory(),
+                        "wwwroot",
+                        "uploads",
+                        "schools"
+                    );
+                    Directory.CreateDirectory(uploadsFolder);
+
+                    var fileName = Guid.NewGuid().ToString() +
+                                   Path.GetExtension(request.SchoolPhoto.FileName);
+
+                    var filePath = Path.Combine(uploadsFolder, fileName);
+
+                    using (var stream = new FileStream(filePath, FileMode.Create))
+                    {
+                        await request.SchoolPhoto.CopyToAsync(stream);
+                    }
+
+                    // ✅ SAVE ONLY RELATIVE PATH IN DB
+                    request.SchoolPhotoPath = "/uploads/schools/" + fileName;
+                }
+                else
+                {
+                    return BadRequest("FILE NOT RECEIVED");
+                }
+
                 string result = await _schoolRepository.AddSchoolWithUserAsync(
                     request,
                     createdByUserId,
@@ -111,6 +143,45 @@ namespace ScanidSystem.Controllers
             var userIdStr = "4";//HttpContext.Session.GetString("UserId");
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "UNKNOWN";
 
+            if (request.SchoolPhoto != null)
+            {
+                var uploadsFolder = Path.Combine(
+                    Directory.GetCurrentDirectory(),
+                    "wwwroot",
+                    "uploads",
+                    "schools"
+                );
+                Directory.CreateDirectory(uploadsFolder);
+
+                /* ===== DELETE OLD FILE (IF EXISTS) ===== */
+                if (!string.IsNullOrEmpty(request.SchoolPhotoPath))
+                {
+                    var oldFilePath = Path.Combine(
+                        Directory.GetCurrentDirectory(),
+                        "wwwroot",
+                        request.SchoolPhotoPath.TrimStart('/')
+                    );
+
+                    if (System.IO.File.Exists(oldFilePath))
+                    {
+                        System.IO.File.Delete(oldFilePath);
+                    }
+                }
+
+                /* ===== SAVE NEW FILE ===== */
+                var fileName = Guid.NewGuid() + Path.GetExtension(request.SchoolPhoto.FileName);
+                var newFilePath = Path.Combine(uploadsFolder, fileName);
+
+                using (var stream = new FileStream(newFilePath, FileMode.Create))
+                {
+                    await request.SchoolPhoto.CopyToAsync(stream);
+                }
+
+                /* ===== UPDATE DB PATH (RELATIVE) ===== */
+                request.SchoolPhotoPath = "/uploads/schools/" + fileName;
+
+            }
+
             if (string.IsNullOrEmpty(userIdStr))
                 return Unauthorized("UserId claim missing");
 
@@ -122,7 +193,8 @@ namespace ScanidSystem.Controllers
                     request.SchoolAddress,
                     request.ContactNumber,
                     Convert.ToInt64(userIdStr),
-                    ipAddress
+                    ipAddress,
+                    request.SchoolPhotoPath
                 );
 
                 return Ok(result);

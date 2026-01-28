@@ -23,4 +23,15 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="wwwroot\uploads\lanyard\" />
+    <Folder Include="wwwroot\uploads\Id_Card\" />
+    <Folder Include="wwwroot\uploads\Marksheet\" />
+    <Folder Include="wwwroot\uploads\UploadFiles\" />
+    <Folder Include="wwwroot\uploads\Report\" />
+    <Folder Include="wwwroot\uploads\Signature\" />
+    <Folder Include="wwwroot\uploads\School_logo\" />
+    <Folder Include="wwwroot\uploads\schools\" />
+  </ItemGroup>
+
 </Project>

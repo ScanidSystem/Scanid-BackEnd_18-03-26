@@ -37,11 +37,22 @@ namespace ScanidSystem.Services
                 if (!reader.Read())
                     return null;
 
+                //return new UserLoginResult
+                //{
+                //    UserId = reader.GetInt64(reader.GetOrdinal("user_id")),
+                //    Email = reader.GetString(reader.GetOrdinal("email")),
+                //    role_id = reader.GetInt32(reader.GetOrdinal("role_id")),
+                //    schoolid= reader.GetInt64(reader.GetOrdinal("school_id")),
+                //    section_type_id = reader.GetInt32(reader.GetOrdinal("section_type_id")),
+                //};
+
                 return new UserLoginResult
                 {
-                    UserId = reader.GetInt64(reader.GetOrdinal("user_id")),
-                    Email = reader.GetString(reader.GetOrdinal("email")),
-                    role_id = reader.GetInt32(reader.GetOrdinal("role_id"))
+                    UserId = reader.GetInt64("user_id"),
+                    Email = reader.GetString("email"),
+                    role_id = reader.GetInt32("role_id"),
+                    schoolid = reader.IsDBNull("school_id") ? null : reader.GetInt64("school_id"),
+                    section_type_id = reader.IsDBNull("section_type_id") ? null : reader.GetInt32("section_type_id")
                 };
             }
             catch (Exception ex)

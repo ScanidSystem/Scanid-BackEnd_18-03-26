@@ -23,7 +23,8 @@ namespace ScanidSystem.Controllers
 
 
         [HttpPost("start")]
-        public async Task<IActionResult> Start(StartConversationRequest request)
+        [Consumes("multipart/form-data")]
+        public async Task<IActionResult> Start([FromForm] StartConversationRequest request)
         {
             //if (request == null)
             //    return BadRequest("Invalid request");
@@ -40,7 +41,7 @@ namespace ScanidSystem.Controllers
         }
 
         [HttpPost("send")]
-        public async Task<IActionResult> Send(SendMessageRequest request)
+        public async Task<IActionResult> Send([FromForm] SendMessageRequest request)
         {
             //var userId = long.Parse(
             //    User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value);
@@ -101,7 +102,7 @@ namespace ScanidSystem.Controllers
             return Ok();
         }
 
-        [HttpDelete("message/{messageId}")]
+        [HttpDelete("messageDelete/{messageId}")]
         public async Task<IActionResult> Delete(long messageId)
         {
             //var userId = long.Parse(

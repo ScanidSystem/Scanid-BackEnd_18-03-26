@@ -113,20 +113,14 @@ namespace ScanidSystem.Controllers
                     return Unauthorized("Invalid OTP");
                 }
 
-
-                //var token = _jwtService.GenerateToken(
-                //    Convert.ToInt64(user.UserId),
-                //    user.Email ?? "",
-                //   Convert.ToInt64(user.role_id)
-                //);
-
                 // 2️⃣ JWT token generate (🔥 YAHAN BANTA HAI TOKEN)
 
                 // Session SET
                 HttpContext.Session.SetString("UserId", user.UserId.ToString() ?? "");
                 HttpContext.Session.SetString("Email", user.Email ?? "");
                 HttpContext.Session.SetString("RoleId", user.role_id.ToString() ?? "");
-
+                HttpContext.Session.SetString("schoolid", user.schoolid.ToString() ?? "");
+                HttpContext.Session.SetString("section_type_id", user.section_type_id.ToString() ?? "");
 
                 // 3️⃣ React ko response bhejo
                 return Ok(new
@@ -139,7 +133,9 @@ namespace ScanidSystem.Controllers
                          isAuthenticated = true,
                         id = user.UserId,
                         email = user.Email,
-                        role = user.role_id
+                        role = user.role_id,
+                        schoolid=user.schoolid,
+                        section_type_id=user.section_type_id
                     }
                 });
             }

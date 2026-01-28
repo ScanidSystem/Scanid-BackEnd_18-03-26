@@ -4,6 +4,7 @@ using ScanidSystem.DBContext;
 using ScanidSystem.IRepository;
 using ScanidSystem.IService;
 using ScanidSystem.Models;
+using ScanidSystem.Repository;
 using ScanidSystem.Services;
 
 namespace ScanidSystem.Extensions
@@ -35,9 +36,13 @@ namespace ScanidSystem.Extensions
             services.AddScoped<IChatService, ChatService>();
             services.AddScoped<ISectionRepository, SectionRepository>();
             services.AddScoped<ISectionService, SectionService>();
+            services.AddScoped<ISectionMappingRepository, SectionMappingRepository>();
+            services.AddScoped<ISectionMappingService, SectionMappingService>();
             
             // Logging
             services.AddScoped<I_errorLogger, _errorLogger>();
+            services.AddScoped<IFileUploadRepository, FileUploadRepository>();
+            services.AddScoped<IFileUploadService, FileUploadService>();
 
             return services;
         }
